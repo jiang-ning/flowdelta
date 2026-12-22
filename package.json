@@ -1,0 +1,25 @@
+{
+  "name": "flowdelta",
+  "version": "0.1.0",
+  "description": "Compare two Camunda BPMN or DMN files and highlight the differences: browser extension (Github) and desktop app.",
+  "main": "apps/desktop/main.js",
+  "private": true,
+  "scripts": {
+    "vendor": "node scripts/fetch-vendor.js",
+    "icons": "node scripts/generate-icons.js",
+    "build:extension": "node scripts/build-extension js",
+    "test": "node --test test/core.test.js",
+    "start:desktop": "electron ."
+  },
+  "keywords": [
+    "camunda",
+    "bpmn",
+    "dmn",
+    "diff",
+    "electron"
+  ],
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^36.0.0"
+  }
+}
