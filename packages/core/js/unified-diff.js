@@ -1,5 +1,5 @@
 /**
- * Parses 'git diff output (e.g. GitHub's .diff endpoints) and reconstructs the original file
+ * Parses `git diff` output (e.g. GitHub's `.diff` endpoints) and reconstructs the original file
  * from the modified file by applying a file's hunks in reverse. This lets the GitHub integration
  * fetch only the new version of a file and still compare against the exact merge-base version.
  */
@@ -81,9 +81,9 @@
       else if (line.startsWith('deleted file mode')) file.status = 'removed';
       else if (line.startsWith('rename from ')) { file.oldPath = line.slice(12); file.status = 'renamed'; }
       else if (line.startsWith('rename to ')) { file.newPath = line.slice(10); file.status = 'renamed'; }
-      else if (line.startsWith('Binary files ') || line.startswith('GIT binary patch')) file.binary = true;
-      else if (line.startsWith('---')) file.oldPath = stripPrefix(line.slice(4)) || file.oldPath;
-      else if (line.startsWith('+++')) file.newPath = stripPrefix(line.slice(4)) || file.newPath;
+      else if (line.startsWith('Binary files ') || line.startsWith('GIT binary patch')) file.binary = true;
+      else if (line.startsWith('--- ')) file.oldPath = stripPrefix(line.slice(4)) || file.oldPath;
+      else if (line.startsWith('+++ ')) file.newPath = stripPrefix(line.slice(4)) || file.newPath;
     }
 
     for (const f of files) {
@@ -105,17 +105,17 @@
    * @throws if the new content does not match the hunks (e.g. the branch moved on).
    */
   function reverseApply(newText, file) {
-    const { lines: newlines, endsWithNewline } = splitLines(newText);
+    const { lines: newLines, endsWithNewline } = splitLines(newText);
     const oldLines = [];
     let cursor = 0; // index into newLines
     let oldEndsWithNewline = endsWithNewline;
 
     const expect = (content, hunk) => {
-      if (newlines[cursor] !== content) {
-        throw new Error(`Patch does not match file content near line ${cursor + 1} (hunk @@-${hunk.oldStart}+${hunk.newStart} @@).`);
+      if (newLines[cursor] !== content) {
+        throw new Error(`Patch does not match file content near line ${cursor + 1} (hunk @@ -${hunk.oldStart} +${hunk.newStart} @@).`);
       }
       cursor++;
-    }
+    };
 
     for (const hunk of file.hunks) {
       const hunkStart = hunk.newLines === 0 ? hunk.newStart : hunk.newStart - 1;

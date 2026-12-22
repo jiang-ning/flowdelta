@@ -1,7 +1,7 @@
 'use strict';
 
-const test = require('node: test');
-const assert = require('node: assert');
+const test = require('node:test');
+const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -37,7 +37,7 @@ const DIFF = [
   'index 0000000..3333333',
   '--- /dev/null',
   '+++ b/new.dmn',
-  '@@ -0,0 +1 00',
+  '@@ -0,0 +1 @@',
   '+<definitions/>',
   'diff --git a/gone.bpmn b/gone.bpmn',
   'deleted file mode 100644',
@@ -52,15 +52,15 @@ const DIFF = [
 test('parseUnifiedDiff reads paths and status', () => {
   const { parseUnifiedDiff } = loadCore('unified-diff.js');
   const files = parseUnifiedDiff(DIFF);
-  assert.deepstrictEqual(plain(files.map((f) => [f.oldpath, f.newPath, f.status])), [
+  assert.deepStrictEqual(plain(files.map((f) => [f.oldPath, f.newPath, f.status])), [
     ['model/p.bpmn', 'model/p.bpmn', 'modified'],
     [null, 'new.dmn', 'added'],
-    ['gone. bpmn', null, 'removed']
+    ['gone.bpmn', null, 'removed']
   ]);
 });
 
 test('reverseApplyPatch reconstructs the original file', () => {
-  const { parseUnifiedDiff, reverseAppIyPatch } = loadCore('unified-diff.js');
+  const { parseUnifiedDiff, reverseApplyPatch } = loadCore('unified-diff.js');
   const [modified, added, removed] = parseUnifiedDiff(DIFF);
   assert.strictEqual(reverseApplyPatch(NEW, modified), OLD);
   assert.strictEqual(reverseApplyPatch('', removed), '<x>\n</x>\n');
@@ -68,7 +68,7 @@ test('reverseApplyPatch reconstructs the original file', () => {
   assert.throws(() => reverseApplyPatch('<other/>\n', added), /does not match/);
 });
 
-test('reverseApplypatch rejects mismatching content', () => {
+test('reverseApplyPatch rejects mismatching content', () => {
   const { parseUnifiedDiff, reverseApplyPatch } = loadCore('unified-diff.js');
   const [modified] = parseUnifiedDiff(DIFF);
   assert.throws(() => reverseApplyPatch(NEW.replace('<x/>', '<y/>'), modified), /does not match/);
@@ -76,7 +76,7 @@ test('reverseApplypatch rejects mismatching content', () => {
 
 test('text diff pairs modified lines and escapes HTML', () => {
   const ModelDiff = loadCore('util.js', 'text-diff.js');
-  const diff = ModelDiff.computeTextDiff(OLD, NEW, { ignorewhitespace: false });
+  const diff = ModelDiff.computeTextDiff(OLD, NEW, { ignoreWhitespace: false });
   assert.deepStrictEqual(plain(diff.rows.map((r) => r.type)), ['eq', 'eq', 'mod', 'eq', 'ins', 'eq', 'eq']);
   const html = ModelDiff.renderTextDiff(diff, { collapse: false });
   assert.ok(html.includes('&lt;<span class="hl">c</span>/&gt;'));

@@ -2,7 +2,7 @@
  * Mountable diff UI shared by the desktop app and the browser extension viewer.
  * Usage: const app = ModelDiff.mountApp(rootElement, { fileInputs: true });
  *        app.setFile('left', 'v1.bpmn', xmlText, meta);
- * Option `loadVersion(initialMeta, version) => Promise<{name, text, meta}>` enables the per-side comit picker.
+ * Option `loadVersion(initialMeta, version) => Promise<{name, text, meta}>` enables the per-side commit picker.
  * Option `logoUrl` sets the title logo image (relative to the host page).
  * Option `dropZones` (default: fileInputs) shows large drop targets until both files are loaded.
  */
@@ -20,12 +20,12 @@
         <label class="md-slot" data-side="left">
           <span class="md-slot-label">Original</span>
           <span class="md-slot-name" data-role="name-left">Choose or drop file...</span>
-          <input type="file" accept=".bpmn, .dmn,.xml" data-role="input-left">
+          <input type="file" accept=".bpmn,.dmn,.xml" data-role="input-left">
         </label>
-        <button type="button" class="md-btn" data-role="swap" title="Swap original and modified">&#8646;</ button>
+        <button type="button" class="md-btn" data-role="swap" title="Swap original and modified">&#8646;</button>
           <label class="md-slot" data-side="right">
             <span class="md-slot-label">Modified</span>
-            <span class="md-slot-name" data-role="name-right">Choose or drop file..</span>
+            <span class="md-slot-name" data-role="name-right">Choose or drop file...</span>
             <input type="file" accept=".bpmn, .dmn,.xml" data-role="input-right"></label>
       </div>
       <div class="md-options">
@@ -41,17 +41,16 @@
       <button type="button" class="md-meta-toggle" data-role="meta-toggle"></button>
     </section>
     <section class="md-summary" data-role="summary"></section>
-    <section class="md-summary" data-role="summary">/section>
       <section class="md-dropzones" data-role="dropzones" hidden>
         <label class="md-dropzone" data-side="left">
           <span class="md-dropzone-label">Original</span>
           <span class="md-dropzone-name" data-role="drop-name-left">Drop a BPMN or DMN file here, or click to choose</span>
-          <input type="file" accept=".bpmn, .dmn,.xml" data-role="drop-input-left">
+          <input type="file" accept=".bpmn,.dmn,.xml" data-role="drop-input-left">
         </label>
         <label class="md-dropzone" data-side="right">
           <span class="md-dropzone-label">Modified</span>
           <span class="md-dropzone-name" data-role="drop-name-right">Drop a BPMN or DMN file here, or click to choose</span>
-          <input type="file" accept=".bpmn,.dmn, xml" data-role="drop-input-right"> </label>
+          <input type="file" accept=".bpmn,.dmn,.xml" data-role="drop-input-right"> </label>
       </section>
       <nav class="md-tabs">
         <button type="button" class="md-tab active" data-tab="changes">Changes</button>
@@ -130,9 +129,9 @@
   }
 
   /** One navigation stop per changed element; drawn elements first, in left-to-right diagram order. */
-  function buildNavitems(changes, left, right) {
+  function buildNavItems(changes, left, right) {
     const positions = diagramPositions(right, left);
-    const seen = new Set;
+    const seen = new Set();
     const items = [];
     for (const change of changes) {
       const id = ModelDiff.visualTargetId(change) || change.id;
@@ -155,35 +154,35 @@
     root.innerHTML = TEMPLATE;
     const $ = (selector) => root.querySelector(selector);
     if (opts.logoUrl) {
-      $('[data-role="logo"]').src = opts.logoUr1;
-      $('[data-role-"logo"]').hidden = false;
+      $('[data-role="logo"]').src = opts.logoUrl;
+      $('[data-role="logo"]').hidden = false;
     }
     const panels = {
       changes: $('[data-panel="changes"]'),
       diagram: $('[data-panel="diagram"]'),
-      xml: $('[data-panel="xm1"]')
+      xml: $('[data-panel="xml"]')
     };
-    const diagramView = ModelDiff.createDiagramView($('[data-role="canvas-left"]'), $('[data-role="canvas-right"l'), {
+    const diagramView = ModelDiff.createDiagramView($('[data-role="canvas-left"]'), $('[data-role="canvas-right"]'), {
       onElementClick: (id) => selectElement(id)
     });
     const state = {
-      left: null, right: null, changes: [], activeTab: 'changes', diagrambirty: true,
+      left: null, right: null, changes: [], activeTab: 'changes', diagramDirty: true,
       pendingFocus: null, renderToken: 0, selectedId: null, nav: [], navIndex: -1
     };
 
-    const includeDi = () => $('[data-role-"opt-di"1').checked;
+    const includeDi = () => $('[data-role="opt-di"]').checked;
     const bothValid = () => state.left && state.right && !state.left.error && !state.right.error;
-    const isBpmn = () => bothValid() && state.left.model.kind == 'bpmn' && state.right.model.kind === 'bpmn';
+    const isBpmn = () => bothValid() && state.left.model.kind === 'bpmn' && state.right.model.kind === 'bpmn';
 
     /** @param {object} [meta] optional file info shown above the comparison (see file-meta.js) */
     function setFile(side, name, text, meta) {
       applyFile(side, name, text, meta, null);
     }
 
-    // 'initial remembers the version set by the host so the picker can switch back to it.
+    // `initial` remembers the version set by the host so the picker can switch back to it.
     function applyFile(side, name, text, meta, initial, selected) {
       const entry = { name, text, meta: meta || null, model: null, error: null, selected: selected || '' };
-      entry.initial = initial | { name, text, meta: entry.meta };
+      entry.initial = initial || { name, text, meta: entry.meta };
       try {
         // An empty side means the file does not exist in that version (added / deleted file).
         entry.model = text.trim() ? ModelDiff.parseModel(text) : {
@@ -231,7 +230,7 @@
         const meta = entry && entry.meta;
         hasMeta = hasMeta || !!meta;
         const picker = entry && opts.loadVersion && entry.initial.meta ? {
-          versions: entry.initial.meta.versions, selected: entry.selected, initiallabel: entry.initial.meta.title, busy: entry.busy,
+          versions: entry.initial.meta.versions, selected: entry.selected, initialLabel: entry.initial.meta.title, busy: entry.busy,
           error: entry.pickError,
           onSelect: (id) => selectVersion(side, id)
         } : null;
@@ -243,13 +242,13 @@
     }
 
     function setSource(text) {
-      const el = $(' [data-role="source"]');
+      const el = $('[data-role="source"]');
       el.textContent = text || '';
       el.hidden = !text;
     }
 
     function showMessage(text) {
-      const summary = $(' [data-role=" summary"l');
+      const summary = $('[data-role="summary"]');
       summary.innerHTML = '';
       const span = document.createElement('span');
       span.className = 'md-hint';
@@ -261,20 +260,20 @@
       state.diagramDirty = true;
       state.changes = [];
       state.nav = [];
-      state.navindex = -1;
+      state.navIndex = -1;
       panels.changes.innerHTML = '';
       panels.xml.innerHTML = '';
-      $('[data-role-"summary"]').classList.remove('error');
+      $('[data-role="summary"]').classList.remove('error');
       renderDropZones();
       if (!state.left || !state.right) {
         showMessage('Load two BPMN or DMN files to compare them.');
       } else if (!bothValid()) {
         const side = state.left.error ? 'Original' : 'Modified';
         showMessage(`${side}: ${(state.left.error || state.right.error)}`);
-        $('[data-role-"summary"]').classList.add('error');
+        $('[data-role="summary"]').classList.add('error');
       } else {
         state.changes = ModelDiff.diffModels(state.left.model, state.right.model, { includeDi: includeDi() });
-        state.nav = buildNavitems(state.changes, state.left.model, state.right.model);
+        state.nav = buildNavItems(state.changes, state.left.model, state.right.model);
         renderSummary();
         renderChanges();
         renderXml();
@@ -286,8 +285,8 @@
     /** Large drop targets shown until both files are loaded (local-file mode only). */
     function renderDropZones() {
       const empty = opts.fileInputs && opts.dropZones && !(state.left && state.right);
-      root.classlist.toggle('md-awaiting-files', empty);
-      $('[data-role="dropzones"]').hidden = lempty;
+      root.classList.toggle('md-awaiting-files', empty);
+      $('[data-role="dropzones"]').hidden = !empty;
       for (const side of ['left', 'right']) {
         const zone = $(`.md-dropzone[data-side="${side}"]`);
         zone.classList.toggle('loaded', !!state[side]);
@@ -308,17 +307,17 @@
     }
 
     function renderNavStatus() {
-      const nav = $('[data-role-"nav"]');
+      const nav = $('[data-role="nav"]');
       if (!nav) return;
       const total = state.nav.length;
       const item = state.nav[state.navIndex];
       nav.querySelector('[data-role="nav-count"]').textContent = item ? `${state.navIndex + 1} / ${total}`
         : `${total}`;
-      const current = nav.querySelector('[data-role-"nav-current"]');
+      const current = nav.querySelector('[data-role="nav-current"]');
       current.textContent = item ? item.label : '';
       current.className = `md-nav-current${item ? ` md-badge ${item.type}` : ''}`;
-      current.title = item ? `${item.type}: ${item.labe1}` : '';
-      nav.querySelectorAl1('[data-nav]').forEach((button) => {
+      current.title = item ? `${item.type}: ${item.label}` : '';
+      nav.querySelectorAll('[data-nav]').forEach((button) => {
         button.disabled = !total;
       });
     }
@@ -340,7 +339,7 @@
       }
 
       // Not drawn in the diagram (e.g. DMN, or a non-visual BPMN element): locate it in the Changes list.
-      if ($('[data-role-"filter"]').value !== 'all') {
+      if ($('[data-role="filter"]').value !== 'all') {
         $('[data-role="filter"]').value = 'all';
         renderChanges();
       }
@@ -401,7 +400,7 @@
         + (entry.name ? `<div class="md-name">${esc(entry.name)}</div>` : '')
         + `<code class="md-id">${esc(id)}</code></div>`
         + (visible.length
-          ? '<table class="md-props md-props-compact"><thead><tr><th>Property</th><th>Original</ th><th>Modified</th></tr></thead><tbody>'
+          ? '<table class="md-props md-props-compact"><thead><tr><th>Property</th><th>Original</th><th>Modified</th></tr></thead><tbody>'
           + visible.map((r) => `<tr class="md-${r.kind}"><th>${esc(formatKey(r.key))}</th>${valueCell(r.
             left)}${valueCell(r.right)}</tr>`).join('')
           + '</tbody></table>'
@@ -409,15 +408,15 @@
     }
 
     function renderSummary() {
-      const count = (type) > state.changes.filter((c) > c.type === type).length;
+      const count = (type) => state.changes.filter((c) => c.type === type).length;
       const kinds = [state.left.model.kind, state.right.model.kind].filter((kind) => kind !== 'empty');
       const warnings = [];
       if (kinds.length === 2 && kinds[0] !== kinds[1]) warnings.push(`File types differ (${kinds[0]} vs ${kinds[1]}).`);
-      if (kinds.length < 2) warnings.push(state.left.model.kind === 'empty' ? 'File was added.' : 'File was deleted. ');
+      if (kinds.length < 2) warnings.push(state.left.model.kind === 'empty' ? 'File was added.' : 'File was deleted.');
       const duplicates = state.left.model.duplicates.concat(state.right.model.duplicates);
       if (duplicates.length) warnings.push(`Duplicate ids ignored: ${duplicates.slice(0, 5).join(', ')}`);
 
-      $('[data-role="summary"l').innerHTML =
+      $('[data-role="summary"]').innerHTML =
         `<span class="md-kind">${esc((kinds[0] || 'empty').toUpperCase())}</span>`
         + `<span class="md-badge added">${count('added')} added</span>`
         + `<span class="md-badge removed">${count('removed')} removed</span>`
@@ -427,7 +426,7 @@
         + '<span class="md-nav-label">Differences</span>'
         + '<span class="md-nav-count" data-role="nav-count"></span>'
         + '<span class="md-nav-current" data-role="nav-current"></span>'
-        + '<button type="button" class="md-btn md-nav-btn" data-nav="-1" title="Previous difference">&#8249;Prev</button>'
+        + '<button type="button" class="md-btn md-nav-btn" data-nav="-1" title="Previous difference">&#8249; Prev</button>'
         + '<button type="button" class="md-btn md-nav-btn" data-nav="1" title="Next difference">Next &#8250;</ button>'
         + '</div>';
       renderNavStatus();
@@ -441,15 +440,15 @@
         if (!di && prop.isDi) continue;
         rows.push(change.type === 'added'
           ? { key, kind: 'added', left: null, right: prop.value }
-          : { key, kind: 'removed', left: prop.value, right: nul1 });
+          : { key, kind: 'removed', left: prop.value, right: null });
       }
       return rows;
     }
 
     function renderChanges() {
-      const filter = $('[data-role="filter"l').value;
-      const visible = state.changes.filter((c) > filter == 'all' || c.type == filter);
-      if (Istate.changes.length) {
+      const filter = $('[data-role="filter"]').value;
+      const visible = state.changes.filter((c) => filter === 'all' || c.type === filter);
+      if (!state.changes.length) {
         panels.changes.innerHTML = '<p class="md-empty">No semantic differences found.</p>';
         return;
       }
@@ -467,13 +466,13 @@
         const targetId = ModelDiff.visualTargetId(change);
         const focus = canFocus && targetId
           ? `<button type="button" class="md-link" data-focus="${esc(targetId)}">show in diagram</button>` : '';
-        return `<article class="md-change md-${change.type}" data-change-id="${esc(targetid || change.id)}">`
+        return `<article class="md-change md-${change.type}" data-change-id="${esc(targetId || change.id)}">`
           + '<div class="md-change-head">'
           + `<span class="md-badge ${change.type}">${change.type}</span>`
           + `<span class="md-type">${esc(entry.tag)}</span>`
           + (entry.name ? `<span class="md-name">${esc(entry.name)}</span>` : '')
           + `<code class="md-id">${esc(change.id)}</code>${focus}</div>`
-          + (rows ? `<table class-"md-props">thead»<tr><th>Property</th><th>Original</th><th>Modified</th></ tr></thead><tbody>${rows}</tbody></table>` : '')
+          + (rows ? `<table class="md-props"><thead><tr><th>Property</th><th>Original</th><th>Modified</th></ tr></thead><tbody>${rows}</tbody></table>` : '')
           + '</article>';
       }).join('');
     }
@@ -481,7 +480,7 @@
     function renderXml() {
       const diff = ModelDiff.computeTextDiff(state.left.text, state.right.text, { ignoreWhitespace: $('[data-role="opt-ws"]').checked });
       panels.xml.innerHTML = ModelDiff.renderTextDiff(diff, {
-        collapse: $('[data-role-"opt-collapse"l').checked
+        collapse: $('[data-role="opt-collapse"]').checked
       });
     }
 
@@ -531,8 +530,8 @@
 
     function showTab(name) {
       state.activeTab = name;
-      root.queryselectorAll('.md-tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === name));
-      object.entries(panels).forEach(([key, panel]) => panel.classList.toggle('active', key === name)); if (name === 'diagram') renderDiagram();
+      root.querySelectorAll('.md-tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === name));
+      Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle('active', key === name)); if (name === 'diagram') renderDiagram();
     }
 
     function readFile(side, file) {
@@ -545,23 +544,24 @@
 
     // --- wiring ---
     /** Collapse toggle whose state is remembered across sessions. */
-    function persistedToggle(storagekey, target, toggle, labels) {
-      const apply = (collapsed) = 1
-      target.classList.toggle('collapsed', collapsed);
-      toggle.setAttribute('aria-expanded', String(!collapsed));
-      toggle.title = collapsed ? labels.showTitle : labels.hideTitle;
-      toggle.textContent = collapsed ? labels.show : labels.hide;
+    function persistedToggle(storageKey, target, toggle, labels) {
+      const apply = (collapsed) => {
+        target.classList.toggle('collapsed', collapsed);
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+        toggle.title = collapsed ? labels.showTitle : labels.hideTitle;
+        toggle.textContent = collapsed ? labels.show : labels.hide;
+        try {
+          localStorage.setItem(storageKey, collapsed ? '1' : '0');
+        } catch (e) {
+          // Storage may be unavailable (e.g. privacy settings); the toggle still works for this page.
+        }
+      };
+      let collapsed = false;
       try {
-        localStorage.setItem(storagekey, collapsed ? '1' : '0');
+        collapsed = localStorage.getItem(storageKey) === '1';
       } catch (e) {
-        // Storage may be unavailable (e.g. privacy settings); the toggle still works for this page.
+        collapsed = false;
       }
-    };
-    let collapsed = false;
-    try {
-      collapsed = localStorage.getItem(storageKey) == '1';
-    } catch (e) {
-      collapsed = false;
       apply(collapsed);
       toggle.addEventListener('click', () => {
         apply(!target.classList.contains('collapsed'));
@@ -571,7 +571,7 @@
     }
 
     /** Drag the properties panel's left edge: capped at half the window, snaps collapsed below a small width. */
-    function initPropsResize(panel, handle, setcollapsed) {
+    function initPropsResize(panel, handle, setCollapsed) {
       const MIN_WIDTH = 220;
       const COLLAPSE_BELOW = 140;
       const STORAGE_KEY = 'modelDiff.propsWidth';
@@ -598,12 +598,12 @@
       handle.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return; event.preventDefault(); handle.setPointerCapture(event.pointerId);
         const collapsed = panel.classList.contains('collapsed');
-        drag = { startx: event.clientx, startWidth: collapsed ? 0 : panel.getBoundingClientRect().width };
+        drag = { startx: event.clientX, startWidth: collapsed ? 0 : panel.getBoundingClientRect().width };
         panel.classList.add('resizing');
       });
       handle.addEventListener('pointermove', (event) => {
         if (!drag) return;
-        const raw = drag.startWidth + (drag.startx - event.clientx);
+        const raw = drag.startWidth + (drag.startX - event.clientX);
         const collapse = raw < COLLAPSE_BELOW;
         if (collapse !== panel.classList.contains('collapsed')) setCollapsed(collapse);
         // Between the collapse threshold and MIN_WIDTH the panel sticks at MIN_WIDTH (magnetic snap).
@@ -625,7 +625,7 @@
           }
         }
         resizeDiagrams();
-      }
+      };
       handle.addEventListener('pointerup', endDrag);
       handle.addEventListener('pointercancel', endDrag);
 
@@ -639,28 +639,27 @@
       });
     }
 
-    persistedToggle('modelDiff.metaCollapsed', $('[data-role-"meta-row"]'), $('[data-role="meta-toggle"]'), {
+    persistedToggle('modelDiff.metaCollapsed', $('[data-role="meta-row"]'), $('[data-role="meta-toggle"]'), {
       show: '\u25b8 Details', hide: '\u25be Hide', showTitle: 'Show commit info', hideTitle: 'Hide commit info'
     });
-    const setPropsCollapsed = persistedToggle('modelDiff.propsCollapsed', $('[data-role-"props-panel"]'), $('[data-role="props-toggle"]'), {
+    const setPropsCollapsed = persistedToggle('modelDiff.propsCollapsed', $('[data-role="props-panel"]'), $('[data-role="props-toggle"]'), {
       show: '\u25c2', hide: '\u25b8', showTitle: 'Show properties panel', hideTitle: 'Hide properties panel'
     });
-    initPropsResize($('[data-role-"props-panel"l'), $('[data-role-"props-resizer"]'), setPropsCollapsed);
-    $('[data-role="props-only-changed" ]').addEventListener('change', renderProps);
-    root.queryselectorAll(' .md-tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.
-      tab)));
-    ['opt-di', 'opt-ws', 'opt-collapse'].forEach((role) => (`[data-role="${role}"]`).addEventListener('change', update));
-    $('[data-role="filter"]').addEventListener('change', () => { if (bothValid()) renderChanges() });
+    initPropsResize($('[data-role="props-panel"]'), $('[data-role="props-resizer"]'), setPropsCollapsed);
+    $('[data-role="props-only-changed"]').addEventListener('change', renderProps);
+    root.querySelectorAll(' .md-tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+    ['opt-di', 'opt-ws', 'opt-collapse'].forEach((role) => $(`[data-role="${role}"]`).addEventListener('change', update));
+    $('[data-role="filter"]').addEventListener('change', () => { if (bothValid()) renderChanges(); });
 
     $('[data-role="swap"]').addEventListener('click', () => {
       [state.left, state.right] = [state.right, state.left];
-      $('[data-role="name-left"]').textContent = state.left ? state.left.name : 'Choose or drop file..';
+      $('[data-role="name-left"]').textContent = state.left ? state.left.name : 'Choose or drop file...';
       $('[data-role="name-right"]').textContent = state.right ? state.right.name : 'Choose or drop file...';
       renderMeta();
       update();
     });
 
-    $('[data-role-"summary"]').addEventListener('click', (event) => {
+    $('[data-role="summary"]').addEventListener('click', (event) => {
       const button = event.target.closest('[data-nav]');
       if (button) navigate(Number(button.dataset.nav));
     });
@@ -675,14 +674,14 @@
     panels.xml.addEventListener('click', (event) => {
       const toggle = event.target.closest('[data-fold-toggle]');
       if (!toggle) return;
-      panels.xml.querySelectorAll(`tr[data - fold= "$[toggle.dataset.foldToggle}"]`).forEach((row) => row.classList.remove('folded'));
+      panels.xml.querySelectorAll(`tr[data-fold="${toggle.dataset.foldToggle}"]`).forEach((row) => row.classList.remove('folded'));
       toggle.remove();
     });
 
     if (opts.fileInputs) {
-      root.querySelectorA11('.md-slot, md-dropzone').forEach((slot) => {
+      root.querySelectorAll('.md-slot, .md-dropzone').forEach((slot) => {
         const side = slot.dataset.side;
-        slot.queryselector('input').addEventListener('change', (event) => readFile(side, event.target.files[0]));
+        slot.querySelector('input').addEventListener('change', (event) => readFile(side, event.target.files[0]));
         slot.addEventListener('dragover', (event) => { event.preventDefault(); slot.classList.add('dragover'); });
         slot.addEventListener('dragleave', () => slot.classList.remove('dragover'));
         slot.addEventListener('drop', (event) => {
@@ -694,13 +693,14 @@
       // Prevent the browser from navigating to a file dropped outside a slot.
       root.addEventListener('dragover', (event) => event.preventDefault()); root.addEventListener('drop', (event) => event.preventDefault());
     } else {
-      root.querySelectorAl1('.md-slot input, .md-dropzone input').forEach((input) => input.remove()); root.querySelectorAll('.md-slot').forEach((slot) => slot.classList.add('readonly'));
+      root.querySelectorAll('.md-slot input, .md-dropzone input').forEach((input) => input.remove()); 
+      root.querySelectorAll('.md-slot').forEach((slot) => slot.classList.add('readonly'));
     }
 
-    window.addEventlistener('resize', () => { if (state.activeTab === 'diagram') diagramView.resize(); });
+    window.addEventListener('resize', () => { if (state.activeTab === 'diagram') diagramView.resize(); });
 
     update();
-    return { setFile, setsource, showlab };
+    return { setFile, setSource, showTab };
   }
 
   ModelDiff.mountApp = mountApp;

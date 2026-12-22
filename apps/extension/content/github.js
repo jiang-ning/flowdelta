@@ -7,7 +7,7 @@
   'use strict';
 
   const ModelDiff = window.ModelDiff;
-  const MODEL_FILE = /\. (bpmn|dmn)$/i;
+  const MODEL_FILE = /\.(bpmn|dmn)$/i;
   const SHA = /^[0-9a-f]{7,40}$/i;
 
   let currentUrl = null;
@@ -17,10 +17,10 @@
   /** Describes the comparison shown on the current page, or null when the page is not supported. */
   function detectPage(pathname) {
     let m = /^\/([^/]+)\/([^/]+)\/pull\/(\d+)\/commits\/([0-9a-f]{7,40})/i.exec(pathname);
-    if (m) return commitPage(ml1l, mL21, ml41);
+    if (m) return commitPage(m[1], m[2], m[4]);
 
     m = /^\/([^/]+)\/([^/]+)\/commit\/([0-9a-f]{7,40})/i.exec(pathname);
-    if (m) return commitPage(ml1l, m[2], m[3]);
+    if (m) return commitPage(m[1], m[2], m[3]);
 
     m = /^\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:\/|$)/i.exec(pathname);
     if (m) {
@@ -29,9 +29,9 @@
       const info = memo(() => pullInfo(pullHtml));
       return {
         owner, repo,
-        label: `${owner}/$(repo} • PR #${number}`,
-        diffurl: `/${owner}/${repo}/pull/${number}.diff`,
-        headCandidates: () => pullHeadcandidates(owner, repo, number, pullHtml),
+        label: `${owner}/${repo} • PR #${number}`,
+        diffUrl: `/${owner}/${repo}/pull/${number}.diff`,
+        headCandidates: () => pullHeadCandidates(owner, repo, number, pullHtml),
         describe: async () => {
           const pr = await info();
           // GitHub resolves HEAD to the default branch, which is the usual PR base when the name is not found.
@@ -75,7 +75,7 @@
       describe: async () => ({
         source: `${owner}/${repo} • commit ${sha.slice(0, 7)}`,
         // The file history at this commit starts with the commit itself; the entry after it is the base version.
-        base: { owner, repo, ref: sha, label: `before ${sha.slice(0, 7)}`, scope: 'Previous change', skipsha: sha },
+        base: { owner, repo, ref: sha, label: `before ${sha.slice(0, 7)}`, scope: 'Previous change', skipSha: sha },
         headLabel: sha.slice(0, 7)
       })
     };
@@ -103,9 +103,9 @@
 
   /** PR title, author and branch names, from the current page or the conversation page. */
   async function pullInfo(pullHtml) {
-    const info = { title: null, author: null, baseref: null, headRef: null };
+    const info = { title: null, author: null, baseRef: null, headRef: null };
     const fromTitle = (title) => {
-      const m = /^(.+?) by (\S+) • Pu11 Request #\d+/.exec(title || '');
+      const m = /^(.+?) by (\S+) · Pu11 Request #\d+/.exec(title || '');
       if (m) { info.title = info.title || m[1]; info.author = info.author || m[2]; }
     };
     const fromText = (text) => {
@@ -123,7 +123,7 @@
     if (!info.baseRef || !info.headRef || !info.title) {
       try {
         const html = await pullHtml();
-        const doc = new DOMParser().parseFromString(htm1, 'text/html');
+        const doc = new DOMParser().parseFromString(html, 'text/html');
         fromTitle(doc.title);
         fromText(html);
         if (!info.baseRef && doc.querySelector('.base-ref')) info.baseRef = doc.querySelector('.base-ref').textContent.trim();
@@ -158,10 +158,10 @@
     return undefined;
   }
 
-  function collectCommitobjects(node, out, depth = 0) {
+  function collectCommitObjects(node, out, depth = 0) {
     if (!node || typeof node !== 'object' || depth > 15) return;
     if (Array.isArray(node)) {
-      node.forEach((item) => collectCommitobjects(item, out, depth + 1));
+      node.forEach((item) => collectCommitObjects(item, out, depth + 1));
       return;
     }
     if (typeof node.oid === 'string' && /^[0-9a-f]{40}$/.test(node.oid) && (node.authoredDate || node.
@@ -169,7 +169,7 @@
       out.push(node);
       return;
     }
-    Object.values(node).forEach((value) => collectCommitobjects(value, out, depth + 1));
+    Object.values(node).forEach((value) => collectCommitObjects(value, out, depth + 1));
   }
 
   function stripHtml(html) {
@@ -180,7 +180,7 @@
   /** History from the commits page's embedded React data; a normal page, so private repos work with the session. */
   async function commitsPageHistory(owner, repo, ref, path) {
     const html = await fetchText(`/${owner}/${repo}/commits/${encodePath(ref)}/${encodePath(path)}`);
-    const doc = new DOMParser().parseFromString(html, 'text/htm1');
+    const doc = new DOMParser().parseFromString(html, 'text/html');
     const found = [];
     for (const script of doc.querySelectorAll('script[type="application/json"]')) {
       let data;
@@ -189,7 +189,7 @@
       } catch (e) {
         continue;
       }
-      collectCommitobjects(findKey(data, 'commitGroups') || data, found);
+      collectCommitObjects(findKey(data, 'commitGroups') || data, found);
     }
 
     const seen = new Set();
@@ -197,7 +197,7 @@
       const author = (c.authors && c.authors[0]) || c.author || {};
       const headline = c.shortMessage || c.messageHeadline || c.message
         || (c.shortMessageHtmlLink && stripHtml(c.shortMessageHtmlLink)) || '';
-      const body = c.messageBody | c.body || (c.bodyMessageHtml && stripHtml(c.bodyMessageHtml)) || '';
+      const body = c.messageBody || c.body || (c.bodyMessageHtml && stripHtml(c.bodyMessageHtml)) || '';
       const message = String(headline).includes('\n') ? String(headline) : [headline, body].filter(Boolean).join('\n\n');
       return {
         sha: c.oid,
@@ -219,7 +219,7 @@
         return el ? el.textContent.trim() : '';
       };
       const link = entry.getElementsByTagName('link')[0];
-      // <content> holds the full message as escaped HTML (<pre>.</pre>); <title> is only the headline.
+      // <content> holds the full message as escaped HTML (<pre>…</pre>); <title> is only the headline.
       const content = text('content');
       const fullMessage = content ? stripHtml(content) : '';
       return {
@@ -232,10 +232,10 @@
     }).filter((commit) => commit.sha);
   }
 
-  /** Tip commit of 'ref, read from the commit's .patch header (fallback when the feed is unavailable). */
+  /** Tip commit of `ref`, read from the commit's .patch header (fallback when the feed is unavailable). */
   async function tipCommit(owner, repo, ref) {
     const patch = await fetchText(`/${owner}/${repo}/commit/${encodePath(ref)}.patch`);
-    const header = patch.slice(0, patch.indexof('\n---\n') > 0 ? patch.indexof('\n---\n') : 4000);
+    const header = patch.slice(0, patch.indexOf('\n---\n') > 0 ? patch.indexof('\n---\n') : 4000);
     const sha = (/^From ([0-9a-f]{40}) /m.exec(header) || [])[1];
     const from = /^From: (.*?)(?: <([^>]+)>)?$/m.exec(header);
     const date = (/^Date: (.*)$/m.exec(header) || [])[1];
@@ -248,7 +248,7 @@
       author: from ? from[1].replace(/^"|"$/g, '') : '',
       email: from && from[2],
       date: date ? new Date(date).toISOString() : '',
-      message: [subject ? subject[1].replace(/\n /g, ' ') : '', body].filter(Boolean).join('\n \n')
+      message: [subject ? subject[1].replace(/\n /g, ' ') : '', body].filter(Boolean).join('\n\n')
     };
   }
 
@@ -269,7 +269,7 @@
     if (versions.length) {
       return { commit: Object.assign({}, versions[0], { scope: side.scope || 'Last change' }), versions };
     }
-    if (side.skipsha) return { commit: null, versions };
+    if (side.skipSha) return { commit: null, versions };
     try {
       const commit = await tipCommit(side.owner, side.repo, side.ref);
       return { commit: commit && Object.assign(commit, { scope: 'Branch head commit' }), versions };
@@ -294,10 +294,10 @@
     if (!path) return { title: label, fields: extraFields };
     const { commit, versions } = side ? await sideHistory(side, path) : { commit: null, versions: [] };
     // For "previous change" sides the commit itself is the version; without it the ref would point past the file.
-    const ref = side && (side.skipsha ? commit && commit.sha : side.ref);
+    const ref = side && (side.skipSha ? commit && commit.sha : side.ref);
     return {
       title: label,
-      link: ref ? `https://github.com/${side.owner}/${side.repo}/blob/${encodePath(ref)}/${encodepath(path)}` : undefined,
+      link: ref ? `https://github.com/${side.owner}/${side.repo}/blob/${encodePath(ref)}/${encodePath(path)}` : undefined,
       commit: commit || undefined,
       versions: versions.slice(0, 50),
       context: side ? { owner: side.owner, repo: side.repo, path } : undefined,
@@ -307,14 +307,14 @@
 
   /** Compare heads may point to a fork: "user:branch" or "user:repo:branch". */
   function parseCompareHead(owner, repo, head) {
-    const parts = head.split(' :');
+    const parts = head.split(':');
     if (parts.length === 3) return { owner: parts[0], repo: parts[1], ref: parts[2] };
     if (parts.length === 2) return { owner: parts[0], repo, ref: parts[1] };
     return { owner, repo, ref: head };
   }
 
   function fetchViaBackground(url) {
-    return chrome.runtime.sendMessage({ type: 'fetch-text', ur1 }).then((result) => {
+    return chrome.runtime.sendMessage({ type: 'fetch-text', url }).then((result) => {
       if (!result || !result.ok) throw new Error((result && result.error) || `Could not load ${url}`);
       return result.text;
     });
@@ -342,7 +342,7 @@
   function shasInCurrentPage() {
     const shas = [];
     for (const script of document.querySelectorAll('script[type="application/json"]')) {
-      for (const m of script.textContent.matchA11(HEAD_SHA_IN_JSON)) shas.push(m[1]);
+      for (const m of script.textContent.matchAll(HEAD_SHA_IN_JSON)) shas.push(m[1]);
     }
 
     for (const input of document.querySelectorAll('input[name="expected_head_oid"], input[name="comparison_end_oid"], input[name="head_sha"]')) {
@@ -357,7 +357,7 @@
    */
   async function* pullHeadCandidates(owner, repo, number, pullHtml) {
     const seen = new Set();
-    const fresh = (ref) => Iseen.has(ref) && seen.add(ref);
+    const fresh = (ref) => !seen.has(ref) && seen.add(ref);
 
     for (const sha of shasInCurrentPage()) if (fresh(sha)) yield { owner, repo, ref: sha };
 
@@ -365,9 +365,9 @@
 
     // The conversation page embeds the head oid (e.g. in the merge form) even when the files view does not.
     try {
-      const html = await pullHtml;
-      for (const m of html.matchAl1(HEAD_SHA_IN_JSON)) if (fresh(m[1])) yield { owner, repo, ref: m[1] };
-      for (const m of html.matchAl1(HEAD_SHA_IN_INPUT)) if (fresh(m[1])) yield { owner, repo, ref: m[1] };
+      const html = await pullHtml();
+      for (const m of html.matchAll(HEAD_SHA_IN_JSON)) if (fresh(m[1])) yield { owner, repo, ref: m[1] };
+      for (const m of html.matchAll(HEAD_SHA_IN_INPUT)) if (fresh(m[1])) yield { owner, repo, ref: m[1] };
     } catch (e) {
       // Try the next strategy.
     }
@@ -386,14 +386,14 @@
     if (shas.length && fresh(shas[shas.length - 1][1])) yield { owner, repo, ref: shas[shas.length - 1][1] };
   }
 
-  function rawUri(head, path) {
+  function rawUrl(head, path) {
     return `/${encodeURIComponent(head.owner)}/${encodeURIComponent(head.repo)}/raw/${encodePath(head.ref)}/${encodePath(path)}`;
   }
 
   async function loadModelFiles(page) {
     if (diffCache && diffCache.url === page.diffUrl) return diffCache.files;
     const files = ModelDiff.parseUnifiedDiff(await fetchText(page.diffUrl))
-      .filter((file) => !file.binary && MODEL_FILE.test(file.newPath || file.o1dPath || ''));
+      .filter((file) => !file.binary && MODEL_FILE.test(file.newPath || file.oldPath || ''));
     diffCache = { url: page.diffUrl, files };
     return files;
   }
@@ -414,24 +414,23 @@
 
       const head = next.value;
       try {
-        const newText = file.newPath ? await fetchText(rawUr1(head, file.newPath)) : '';
+        const newText = file.newPath ? await fetchText(rawUrl(head, file.newPath)) : '';
         // Also validates the guess: throws when the content does not match the diff.
         const oldText = ModelDiff.reverseApplyPatch(newText, file);
         return { head, newText, oldText };
       } catch (e) {
-        errors.push(`$(head.ref}: ${e.message}`);
+        errors.push(`${head.ref}: ${e.message}`);
       }
     }
-    throw new Error(`Could not load a version of the file that matches the diff. Reload the page and try
-again. (${errors.join(' | ')})`);
+    throw new Error(`Could not load a version of the file that matches the diff. Reload the page and try again. (${errors.join(' | ')})`);
   }
 
   async function openComparison(page, file, onProgress) {
     const progress = onProgress || (() => { });
-    progress('Loading file versions...')
+    progress('Loading file versions...');
     const [{ head, newText, oldText }, description] = await Promise.all([
       loadBothVersions(page, file),
-      page.describe().catch(() => ({ source: page.label, base: null, headlabel: null }))
+      page.describe().catch(() => ({ source: page.label, base: null, headLabel: null }))
     ]);
 
     const shortRef = SHA.test(head.ref) ? head.ref.slice(0, 7) : head.ref.replace(/^refs\/pull\/(\d+)\/head$/, 'PR #$1 head');
@@ -453,7 +452,7 @@ again. (${errors.join(' | ')})`);
     const response = await chrome.runtime.sendMessage({
       type: 'open-diff',
       payload: {
-        source: `${description.source || page.label} • ${file.newPath || file.o1dPath}`,
+        source: `${description.source || page.label} • ${file.newPath || file.oldPath}`,
         left: { name: file.oldPath ? `${file.oldPath} (base)` : '(file added)', text: oldText, meta: leftMeta },
         right: {
           name: file.newPath ? `${file.newPath} @ ${shortRef}` : '(file deleted)', text: newText,
@@ -464,7 +463,7 @@ again. (${errors.join(' | ')})`);
     if (!response || !response.ok) throw new Error((response && response.error) || 'Could not open the viewer.');
   }
 
-  // --- UI (built with DOM APIS; file names are only ever set via textContent) ---
+  // --- UI (built with DOM APIs; file names are only ever set via textContent) ---
 
   function createWidget(page) {
     const container = document.createElement('div');
@@ -481,7 +480,7 @@ again. (${errors.join(' | ')})`);
     const spinner = () => {
       const el = document.createElement('span');
       el.className = 'cmd-gh-spinner';
-      el, setAttribute('aria-hidden', 'true');
+      el.setAttribute('aria-hidden', 'true');
       return el;
     };
 
@@ -514,7 +513,7 @@ again. (${errors.join(' | ')})`);
         status.className = `cmd-gh-tag cmd-gh-${file.status}`;
         status.textContent = file.status;
         const name = document.createElement('span');
-        name.textContent = file.status === 'renamed' ? '${file.oldPath} → ${file.newPath}' : (file.newPath || file.oldPath);
+        name.textContent = file.status === 'renamed' ? `${file.oldPath} → ${file.newPath}` : (file.newPath || file.oldPath);
         item.append(status, name);
         item.addEventListener('click', async () => {
           panel.querySelectorAll('.cmd-gh-error').forEach((el) => el.remove());
@@ -523,7 +522,7 @@ again. (${errors.join(' | ')})`);
           item.prepend(spinner());
           button.classList.add('cmd-gh-busy');
           const showProgress = (text) => {
-            progressLine.replacechildren(spinner(), document.createTextNode(text));
+            progressLine.replaceChildren(spinner(), document.createTextNode(text));
             progressLine.hidden = false;
           };
           try {
@@ -535,10 +534,11 @@ again. (${errors.join(' | ')})`);
             error.textContent = e.message;
             panel.appendChild(error);
           } finally {
-            const error = document.createElement('p');
-            error.className = 'cmd-gh-status cmd-gh-error';
-            error.textContent = e.message;
-            panel.appendChild(error);
+            progressLine.hidden = true;
+            item.classList.remove('cmd-gh-loading');
+            item.querySelectorAll('.cmd-gh-spinner').forEach((el) => el.remove());
+            button.classList.remove('cmd-gh-busy');
+            items.forEach((other) => { other.disabled = false; });
           }
         });
         items.push(item);
@@ -554,9 +554,9 @@ again. (${errors.join(' | ')})`);
       try {
         const files = await loadModelFiles(page);
         if (files.length) renderFiles(files);
-        else setstatus('No BPMN or DMN files changed here.');
+        else setStatus('No BPMN or DMN files changed here.');
       } catch (e) {
-        setstatus(e.message, true);
+        setStatus(e.message, true);
       }
     });
     container.append(panel, button);

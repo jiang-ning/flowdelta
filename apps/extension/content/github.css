@@ -108,7 +108,7 @@
 
 .cmd-gh-button.cmd-gh-busy {
   cursor: progress;
-  animation: cd-gh-pulse 1.2s ease-in-out infinite;
+  animation: cmd-gh-pulse 1.2s ease-in-out infinite;
 }
 
 @keyframes cmd-gh-spin {
@@ -135,7 +135,7 @@
   flex: none;
   padding: 0 6px;
   border-radius: 10px;
-  font: 11px/18px -apple-system, B1inkMacSystemFont, "Segoe UT", sans-serif;
+  font: 11px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #fff8c5;
   color: #9a6700;
 }

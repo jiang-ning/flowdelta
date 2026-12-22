@@ -1,20 +1,20 @@
 /* Shared styles for the diff UI (desktop app, extension viewer). */
 :root {
-  --md-Dg: #ffffff;
+  --md-bg: #ffffff;
   --md-fg: #1f2328;
-  --md-muted: #656076;
+  --md-muted: #656d76;
   --md-border: #d0d7de;
   --md-panel: #f6f8fa;
   --md-accent: #0969da;
   --md-added: #1a7f37;
   --md-added-bg: #dafbe1;
-  --md-added-h1: #aceebb;
+  --md-added-hl: #aceebb;
   --md-removed: #cf222e;
   --md-removed-bg: #ffebe9;
   --md-removed-hl: #ffcecb;
   --md-changed: #9a6700;
   --md-changed-bg: #fff8C5;
-  --md-mono: ui-monospace, SMono-Regular, Consolas, "Liberation Mono", monospace;
+  --md-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
 html,
@@ -123,7 +123,7 @@ body {
   cursor: pointer;
 }
 
-.md-bt:hover {
+.md-btn:hover {
   background: #eaeef2;
 }
 
@@ -145,7 +145,7 @@ body {
 .md-source {
   padding: 6px 16px;
   border-bottom: 1px solid var(--md-border);
-  color: var (--md-muted);
+  color: var(--md-muted);
   font-family: var(--md-mono);
   font-size: 12px;
 }
@@ -179,10 +179,10 @@ body {
   top: 4px;
   right: 8px;
   padding: 0 8px;
-  border: 1px solid var (--md-border);
+  border: 1px solid var(--md-border);
   border-radius: 10px;
-  background: var (--md-bg);
-  color: var (--md-muted);
+  background: var(--md-bg);
+  color: var(--md-muted);
   font-size: 11px;
   line-height: 18px;
   cursor: pointer;
@@ -278,7 +278,7 @@ a.md-meta-sha:hover {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0 10px;
-  margin: 4px ø 0;
+  margin: 4px 0 0;
   font-size: 12px;
 }
 
@@ -291,7 +291,7 @@ a.md-meta-sha:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var (--md-mono)
+  font-family: var(--md-mono)
 }
 
 .md-meta-picker {
@@ -307,7 +307,7 @@ a.md-meta-sha:hover {
   min-width: 0;
   max-width: 100%;
   padding: 2px 4px;
-  border: 1px solid var (--md-border);
+  border: 1px solid var(--md-border);
   border-radius: 6px;
   background: var(--md-bg);
   font: 12px var(--md-mono);
@@ -381,7 +381,7 @@ a.md-meta-sha:hover {
   font-size: 13px;
 }
 
-.md-nav-bt:disabled {
+.md-nav-btn:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -523,7 +523,7 @@ a.md-meta-sha:hover {
 }
 .md-dropzone:hover { border-color: var(--md-accent); }
 .md-dropzone.dragover { border-color: var(--md-accent); background: #ddf4ff; }
-.md-drapzone.loaded { border-style: solid; border-color: var(--md-add); background: var(--md-added-bg); color: var(--md-fg); }
+.md-dropzone.loaded { border-style: solid; border-color: var(--md-added); background: var(--md-added-bg); color: var(--md-fg); }
 .md-dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .md-dropzone-label { font-size: 18px; font-weight: 600; text-transform: uppercase; color: var(--md-fg); }
 .md-dropzone-name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -604,7 +604,7 @@ a.md-meta-sha:hover {
 .md-props thead th {
   color: var(--md-muted);
   font-weight: 500;
-  background: var (--md-bg);
+  background: var(--md-bg);
 }
 
 .md-props tbody th {
@@ -689,22 +689,22 @@ a.md-meta-sha:hover {
 }
 
 .md-diagram-canvas .diff-added:not(.djs-connection) .djs-visual> :nth-child(1) {
-  stroke: var(--md-added) ! important;
-  fill: var(--md-added-bg) ! important;
+  stroke: var(--md-added) !important;
+  fill: var(--md-added-bg) !important;
 }
 
 .md-diagram-canvas .diff-removed:not(.djs-connection) .djs-visual> :nth-child(1) {
-  stroke: var(--md-removed) ! important;
-  fill: var(--md-removed-bg) ! important;
+  stroke: var(--md-removed) !important;
+  fill: var(--md-removed-bg) !important;
 }
 
 .md-diagram-canvas .diff-changed:not(.djs-connection) .djs-visual> :nth-child(1) {
-  stroke: var(--md-changed) ! important;
-  fill: var(--md-changed-bg) ! important;
+  stroke: var(--md-changed) !important;
+  fill: var(--md-changed-bg) !important;
 }
 
 .md-diagram-canvas .djs-connection.diff-added .djs-visual>path {
-  stroke: var(--md-added) limportant;
+  stroke: var(--md-added) !important;
 }
 
 .md-diagram-canvas .djs-connection.diff-removed .djs-visual>path {
@@ -718,7 +718,7 @@ a.md-meta-sha:hover {
 .md-diagram-canvas .diff-added .djs-visual> :nth-child(1),
 .md-diagram-canvas .diff-removed .djs-visual> :nth-child(1),
 .md-diagram-canvas .diff-changed .djs-visual> :nth-child(1) {
-  stroke-width: 3px ! important;
+  stroke-width: 3px !important;
 }
 
 .md-diagram-canvas .diff-focus .djs-outline {
@@ -755,10 +755,10 @@ a.md-meta-sha:hover {
   display: flex;
   flex-direction: column;
   flex: none;
-  width: var (--md-props-width, 380px);
+  width: var(--md-props-width, 380px);
   min-height: 0;
   border-left: 1px solid var(--md-border);
-  background: var (--md-bg);
+  background: var(--md-bg);
 }
 
 .md-props-panel-head {
@@ -788,7 +788,7 @@ a.md-meta-sha:hover {
   padding: 0 6px;
   border: 1px solid var(--md-border);
   border-radius: 4px;
-  background: var (--md-bg);
+  background: var(--md-bg);
   color: var(--md-muted);
   line-height: 18px;
   cursor: pointer;
@@ -890,7 +890,7 @@ a.md-meta-sha:hover {
   vertical-align: top;
 }
 
-.xm1-diff col.ln {
+.xml-diff col.ln {
   width: calc(var(--ln-digits, 4) * 1ch + 16px);
 }
 
@@ -923,7 +923,7 @@ a.md-meta-sha:hover {
 }
 
 .xml-diff td.empty {
-  background: repeating-linear-gradient(-45deg, #f6f8fa, #f6f8fa 4px #eaeef2 4px, #eaeef2 8px);
+  background: repeating-linear-gradient(-45deg, #f6f8fa, #f6f8fa 4px, #eaeef2 4px, #eaeef2 8px);
 }
 
 .xml-diff tr.folded {

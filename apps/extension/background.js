@@ -60,7 +60,7 @@ async function fetchGitHubText(url) {
 }
 
 async function openDiff(payload, senderTab) {
-  if (!payload || !isValidSide(payload.left) || !isvalidSide(payload.right)) {
+  if (!payload || !isValidSide(payload.left) || !isValidSide(payload.right)) {
     throw new Error('Invalid diff payload.');
   }
 
@@ -75,7 +75,7 @@ async function openDiff(payload, senderTab) {
     }
   });
 
-  const tab = { url: chrome.runtime.getURL('viewer.html#${key}') };
+  const tab = { url: chrome.runtime.getURL(`viewer.html#${key}`) };
   if (senderTab) {
     tab.index = senderTab.index + 1;
     tab.openerTabId = senderTab.id;

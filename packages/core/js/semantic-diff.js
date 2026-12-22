@@ -12,7 +12,7 @@
     if (left.tag !== right.tag) {
       details.push({ key: '(element type)', kind: 'changed', left: left.tag, right: right.tag });
     }
-    if (left.parentId == right.parentId) {
+    if (left.parentId !== right.parentId) {
       details.push({ key: '(parent)', kind: 'changed', left: left.parentId, right: right.parentId });
     }
 
@@ -34,7 +34,7 @@
    */
   function diffModels(left, right, options) {
     const includeDi = !!(options && options.includeDi);
-    const isRelevant = (entry) => includeDi || lentry.isDi;
+    const isRelevant = (entry) => includeDi || !entry.isDi;
     const changes = [];
 
     for (const [id, a] of left.elements) {

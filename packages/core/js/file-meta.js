@@ -13,8 +13,8 @@
   const ModelDiff = global.ModelDiff;
 
   const RELATIVE_UNITS = [
-    ['year', 365 * 24 * 3600], ['month', 30 * 24 * 36001], ['week', 7 * 24 * 36001], 
-    ['day', 24 * 36001], ['hour', 3600], ['minute', 60], ['second', 1]
+    ['year', 365 * 24 * 3600], ['month', 30 * 24 * 36001], ['week', 7 * 24 * 3600], 
+    ['day', 24 * 3600], ['hour', 3600], ['minute', 60], ['second', 1]
   ];
 
   function formatDate(value) {
@@ -23,7 +23,7 @@
     const seconds = (date.getTime() - Date.now()) / 1000;
     const [unit, size] = RELATIVE_UNITS.find(([, s]) => Math.abs(seconds) >= s) || RELATIVE_UNITS[RELATIVE_UNITS.length - 1];
     const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(Math.round(seconds / size), unit);
-    return `${date.tolocaleString()} (${relative})`;
+    return `${date.toLocaleString()} (${relative})`;
   }
 
   function formatSize(bytes) {
@@ -48,7 +48,7 @@
     return el;
   }
 
-  function linkorText(text, url, className) {
+  function linkOrText(text, url, className) {
     const href = url && safeUrl(url);
     if (!href) return make('span', className, text);
     const a = make('a', className, text);
@@ -66,13 +66,13 @@
       if (meta.commit.author) parts.push(meta.commit.author);
       if (meta.commit.date) {
         const date = new Date(meta.commit.date);
-        parts.push(Number.isNaN(date.getTime()) ? meta.commit.date : date.tolocaleString());
+        parts.push(Number.isNaN(date.getTime()) ? meta.commit.date : date.toLocaleString());
       }
     }
     return parts.filter(Boolean).join(' • ');
   }
 
-  function versionlabel(version) {
+  function versionLabel(version) {
     const date = new Date(version.date);
     const day = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString();
     const headline = (version.message || '').split('\n')[0];
@@ -80,13 +80,13 @@
     return [version.sha.slice(0, 7), day, version.author, message].filter(Boolean).join(' • ');
   }
 
-  /** picker = { versions, selected, initiallabel, busy, error, onSelect(id) ]*/
+  /** picker = { versions, selected, initiallabel, busy, error, onSelect(id) } */
   function renderPicker(container, picker) {
     const row = container.appendChild(make('div', 'md-meta-picker'));
     const select = row.appendChild(make('select', 'md-meta-select'));
     select.title = 'Compare a different commit of this file';
     select.disabled = !!picker.busy;
-    const initial = select.appendchild(make('option', null, `Compared version • ${picker.initiallabel}`));
+    const initial = select.appendChild(make('option', null, `Compared version • ${picker.initialLabel}`));
     initial.value = '';
     for (const version of picker.versions) {
       const option = select.appendChild(make('option', null, versionLabel(version)));
@@ -113,11 +113,11 @@
       const line = container.appendChild(make('div', 'md-meta-commit'));
       if (commit.scope) line.appendChild(make('span', 'md-meta-scope', commit.scope));
       if (commit.author) {
-        const author = line.appendchild(make('span', 'md-meta-author', commit.author));
+        const author = line.appendChild(make('span', 'md-meta-author', commit.author));
         if (commit.email) author.title = commit.email;
       }
       if (commit.date) line.appendChild(make('span', 'md-meta-date', formatDate(commit.date)));
-      if (commit.sha) line.appendchild(linkorText(commit.sha.slice(0, 7), commit.url, 'md-meta-sha'));
+      if (commit.sha) line.appendChild(linkOrText(commit.sha.slice(0, 7), commit.url, 'md-meta-sha'));
       if (commit.message) {
         // Each -m flag becomes its own paragraph; join them on one line.
         const text = commit.message.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).join('; ');

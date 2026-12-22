@@ -43,7 +43,7 @@
     return counters[tag] > 1 ? `${tag}[${counters[tag]}]` : tag;
   }
 
-  function readownData(el, entry, path, inDi) {
+  function readOwnData(el, entry, path, inDi) {
     for (const attr of el.attributes) {
       if (attr.name === 'xmlns' || attr.name.startsWith('xmlns:')) continue;
       if (!path && attr.name === 'id') continue;
@@ -55,7 +55,7 @@
     }
   }
 
-  function visit(el, owner, path, inDi, elements, dup1icates) {
+  function visit(el, owner, path, inDi, elements, duplicates) {
     const isDi = inDi || isDiNamespace(el.namespaceURI);
     const id = el.getAttribute('id');
     let current = owner;
@@ -79,7 +79,7 @@
       currentPath = '';
     }
 
-    readownData(el, current, currentPath, isDi);
+    readOwnData(el, current, currentPath, isDi);
 
     const counters = {};
     for (const child of el.children) {

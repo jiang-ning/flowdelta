@@ -29,11 +29,11 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  createwindow();
+  createWindow();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      createwindow();
+      createWindow();
     }
   });
 });

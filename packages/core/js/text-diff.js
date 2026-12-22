@@ -8,7 +8,7 @@
   const escapeHtml = ModelDiff.escapeHtml;
   const CONTEXT_LINES = 3;
 
-  /** Returns edit ops [{t:'eq'l'del'|'ins', a?, b?}] transforming a into b. */
+  /** Returns edit ops [{t:'eq'|'del'|'ins', a?, b?}] transforming a into b. */
   function myers(a, b) {
     const n = a.length;
     const m = b.length;
@@ -77,10 +77,10 @@
   function computeRows(leftText, rightText, options) {
     const left = leftText.replace(/\r\n?/g, '\n').split('\n');
     const right = rightText.replace(/\r\n?/g, '\n').split('\n');
-    const normalize = options && options.ignorewhitespace
+    const normalize = options && options.ignoreWhitespace
       ? (line) => line.trim().replace(/\s+/g, ' ')
       : (line) => line;
-    const ops = difflines(left.map(normalize), right.map(normalize));
+    const ops = diffLines(left.map(normalize), right.map(normalize));
     const rows = [];
     let dels = [];
     let inss = [];
@@ -98,8 +98,8 @@
     };
 
     for (const op of ops) {
-      if (op.t == 'del') dels.push(op.a);
-      else if (op.t = 'ins') inss.push(op.b);
+      if (op.t === 'del') dels.push(op.a);
+      else if (op.t === 'ins') inss.push(op.b);
       else {
         flush();
         rows.push({ type: 'eq', a: op.a, b: op.b });
@@ -128,12 +128,12 @@
     if (row.type === 'mod') {
       [codeA, codeB] = highlightPair(left[row.a], right[row.b]);
     }
-    const c1sA = row.type == 'eq' ? '' : (row.a !== undefined ? 'del' : 'empty');
-    const cisB = row.type === 'eq' ? '' : (row.b !== undefined ? 'ins' : 'empty');
-    const fold = foldId !== undefined ? ` class="folded" data-fold-"${foldId}"` : '';
+    const clsA = row.type === 'eq' ? '' : (row.a !== undefined ? 'del' : 'empty');
+    const clsB = row.type === 'eq' ? '' : (row.b !== undefined ? 'ins' : 'empty');
+    const fold = foldId !== undefined ? ` class="folded" data-fold="${foldId}"` : '';
 
     return `<tr${fold}>`
-      + `<td class="In">${row.a !== undefined ? row.a + 1 : ''}</td><td class="code ${clsA}">${codeA}</td>`
+      + `<td class="ln">${row.a !== undefined ? row.a + 1 : ''}</td><td class="code ${clsA}">${codeA}</td>`
       + `<td class="ln">${row.b !== undefined ? row.b + 1 : ''}</td><td class="code ${clsB}">${codeB}</td>`
       + '</tr>';
   }
@@ -145,18 +145,18 @@
     const keep = new Uint8Array(rows.length);
     rows.forEach((row, i) => {
       if (!collapse || row.type !== 'eq') {
-        for (let j = Math.max(0, 1 - CONTEXT_LINES); j <= Math.min(rows.length - 1, 1 + CONTEXT_LINES); j++)
+        for (let j = Math.max(0, i - CONTEXT_LINES); j <= Math.min(rows.length - 1, i + CONTEXT_LINES); j++)
           keep[j] = 1;
       }
     });
 
     // Fixed table layout takes widths from the first row, which may be a colspan fold row, so declare them here.
     const digits = String(Math.max(left.length, right.length, 1)).length;
-    const html = [`<table class="xml-diff" style="--ln-digits: ${digits}">colgroup><col class="ln"><col><col class="n"><col></colgroup><tbody>`];
+    const html = [`<table class="xml-diff" style="--ln-digits: ${digits}"><colgroup><col class="ln"><col><col class="n"><col></colgroup><tbody>`];
     let foldId = 0;
     for (let i = 0; i < rows.length;) {
       if (!collapse || keep[i]) {
-        html.push(rowHtml(rowslil, left, right));
+        html.push(rowHtml(rows[i], left, right));
         i++;
         continue;
       }

@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(dirname, '..');
+const ROOT = path.join(__dirname, '..');
 const CORE = path.join(ROOT, 'packages', 'core');
 const OUT = path.join(ROOT, 'dist', 'extension');
 const PRODUCTION = process.argv.includes('--production');
@@ -26,7 +26,7 @@ function minifyDir(dir) {
   const esbuild = require('esbuild');
   let before = 0;
   let after = 0;
-  for (const entry of fs.readdirsync(dir, { withFileTypes: true, recursive: true })) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
     const file = path.join(entry.parentPath || entry.path, entry.name);
     const loader = path.extname(entry.name).slice(1);
     if (!entry.isFile() || !['js', 'css'].includes(loader) || file.includes(`${path.sep}vendor${path.sep}`))
@@ -43,7 +43,7 @@ function minifyDir(dir) {
 
 if (PRODUCTION) minifyDir(OUT);
 
-if (!fs.existsSync(path.join(CORE, 'vendor', 'bpmn-js', 'bpm-navigated-viewer.production.min.js'))) {
+if (!fs.existsSync(path.join(CORE, 'vendor', 'bpmn-js', 'bpmn-navigated-viewer.production.min.js'))) {
   console.warn('warning: bpmn-js is missing, the Diagram tab will be unavailable. Run "npm run vendor" first.');
 }
 

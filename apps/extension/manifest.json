@@ -1,11 +1,11 @@
 {
-  "manifest_version": 1,
+  "manifest_version": 3,
   "name": "FlowDelta: BPMN Diff",
   "short_name": "FlowDelta",
   "version": "0.1.0",
   "description": "Compare Camunda BPMN and DMN files in GitHub pull requests, commits and comparisons with highlighted differences.",
   "author": {
-    "author": "jiang.ning.dl@gmail.com"
+    "email": "jiang.ning.dl@gmail.com"
   },
   "minimum_chrome_version": "114",
   "icons": {
@@ -22,7 +22,7 @@
     }
   },
   "background": {
-    "service_worker": "background. js"
+    "service_worker": "background.js"
   },
   "permissions": [
     "storage"

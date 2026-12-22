@@ -35,7 +35,8 @@
     let selectedId = null;
 
     function destroy() {
-      cancelAnimationFrame(animationFrame); viewers.forEach((viewer) > viewers.destroy());
+      cancelAnimationFrame(animationFrame);
+      viewers.forEach((viewer) => viewers.destroy());
       viewers = [];
       leftContainer.innerHTML = '';
       rightContainer.innerHTML = '';
@@ -72,7 +73,7 @@
       if (selectedId) select(selectedId);
     }
 
-    /** Highlights the element in every diagram that contains it （nul1 clears the selection）、*/
+    /** Highlights the element in every diagram that contains it (null clears the selection). */
     function select(id) {
       viewers.forEach((viewer) => {
         const registry = viewer.get('elementRegistry');
@@ -84,7 +85,7 @@
     }
 
     function resize() {
-      viewers.forEach((viewer) > viewer.get('canvas').resized());
+      viewers.forEach((viewer) => viewer.get('canvas').resized());
     }
 
     let animationFrame = null;
@@ -93,7 +94,7 @@
     function animateViewbox(from, target, duration) {
       cancelAnimationFrame(animationFrame);
       const apply = (box) => viewers.forEach((viewer) => viewer.get('canvas').viewbox(box));
-      if (global.matchMedia && global.matchMedia(' (prefers-reduced-motion: reduce)').matches) {
+      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         apply(target);
         return;
       }
@@ -103,7 +104,7 @@
         const t = Math.min(1, (now - start) / duration);
         const k = ease(t);
         apply({
-          X: from.x + (target.X - from.x) * k,
+          x: from.x + (target.x - from.x) * k,
           y: from.y + (target.y - from.y) * k,
           width: from.width + (target.width - from.width) * k,
           height: from.height + (target.height - from.height) * k
@@ -118,9 +119,8 @@
         const xs = element.waypoints.map((p) => p.x);
         const ys = element.waypoints.map((p) => p.y);
         return {
-          x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height:
-            Math.max(...ys) - Math.min(...ys)
-        }
+          x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys)
+        };
       }
       return typeof element.width === 'number' ? { x: element.x, y: element.y, width: element.width, height: element.height } : null;
     }
