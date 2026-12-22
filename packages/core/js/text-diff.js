@@ -152,7 +152,7 @@
 
     // Fixed table layout takes widths from the first row, which may be a colspan fold row, so declare them here.
     const digits = String(Math.max(left.length, right.length, 1)).length;
-    const html = [`<table class="xml-diff" style="--ln-digits: ${digits}"><colgroup><col class="ln"><col><col class="n"><col></colgroup><tbody>`];
+    const html = [`<table class="xml-diff" style="--ln-digits: ${digits}"><colgroup><col class="ln"><col><col class="ln"><col></colgroup><tbody>`];
     let foldId = 0;
     for (let i = 0; i < rows.length;) {
       if (!collapse || keep[i]) {

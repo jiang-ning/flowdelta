@@ -105,7 +105,7 @@
   async function pullInfo(pullHtml) {
     const info = { title: null, author: null, baseRef: null, headRef: null };
     const fromTitle = (title) => {
-      const m = /^(.+?) by (\S+) · Pu11 Request #\d+/.exec(title || '');
+      const m = /^(.+?) by (\S+) · Pull Request #\d+/.exec(title || '');
       if (m) { info.title = info.title || m[1]; info.author = info.author || m[2]; }
     };
     const fromText = (text) => {
@@ -235,7 +235,7 @@
   /** Tip commit of `ref`, read from the commit's .patch header (fallback when the feed is unavailable). */
   async function tipCommit(owner, repo, ref) {
     const patch = await fetchText(`/${owner}/${repo}/commit/${encodePath(ref)}.patch`);
-    const header = patch.slice(0, patch.indexOf('\n---\n') > 0 ? patch.indexof('\n---\n') : 4000);
+    const header = patch.slice(0, patch.indexOf('\n---\n') > 0 ? patch.indexOf('\n---\n') : 4000);
     const sha = (/^From ([0-9a-f]{40}) /m.exec(header) || [])[1];
     const from = /^From: (.*?)(?: <([^>]+)>)?$/m.exec(header);
     const date = (/^Date: (.*)$/m.exec(header) || [])[1];
@@ -382,7 +382,7 @@
 
     // Last resort: can be slow or fail (HTTP 503) on large pull requests.
     const patch = await fetchText(`/${owner}/${repo}/pull/${number}.patch`);
-    const shas = [...patch.matchA11(/^From ([0-9a-f]{40}) /gm)];
+    const shas = [...patch.matchAll(/^From ([0-9a-f]{40}) /gm)];
     if (shas.length && fresh(shas[shas.length - 1][1])) yield { owner, repo, ref: shas[shas.length - 1][1] };
   }
 

@@ -36,7 +36,7 @@
 
     function destroy() {
       cancelAnimationFrame(animationFrame);
-      viewers.forEach((viewer) => viewers.destroy());
+      viewers.forEach((viewer) => viewer.destroy());
       viewers = [];
       leftContainer.innerHTML = '';
       rightContainer.innerHTML = '';

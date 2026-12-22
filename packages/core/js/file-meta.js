@@ -13,7 +13,7 @@
   const ModelDiff = global.ModelDiff;
 
   const RELATIVE_UNITS = [
-    ['year', 365 * 24 * 3600], ['month', 30 * 24 * 36001], ['week', 7 * 24 * 3600], 
+    ['year', 365 * 24 * 3600], ['month', 30 * 24 * 3600], ['week', 7 * 24 * 3600], 
     ['day', 24 * 3600], ['hour', 3600], ['minute', 60], ['second', 1]
   ];
 
@@ -80,7 +80,7 @@
     return [version.sha.slice(0, 7), day, version.author, message].filter(Boolean).join(' • ');
   }
 
-  /** picker = { versions, selected, initiallabel, busy, error, onSelect(id) } */
+  /** picker = { versions, selected, initialLabel, busy, error, onSelect(id) } */
   function renderPicker(container, picker) {
     const row = container.appendChild(make('div', 'md-meta-picker'));
     const select = row.appendChild(make('select', 'md-meta-select'));

@@ -427,7 +427,7 @@
         + '<span class="md-nav-count" data-role="nav-count"></span>'
         + '<span class="md-nav-current" data-role="nav-current"></span>'
         + '<button type="button" class="md-btn md-nav-btn" data-nav="-1" title="Previous difference">&#8249; Prev</button>'
-        + '<button type="button" class="md-btn md-nav-btn" data-nav="1" title="Next difference">Next &#8250;</ button>'
+        + '<button type="button" class="md-btn md-nav-btn" data-nav="1" title="Next difference">Next &#8250;</button>'
         + '</div>';
       renderNavStatus();
     }
@@ -472,7 +472,7 @@
           + `<span class="md-type">${esc(entry.tag)}</span>`
           + (entry.name ? `<span class="md-name">${esc(entry.name)}</span>` : '')
           + `<code class="md-id">${esc(change.id)}</code>${focus}</div>`
-          + (rows ? `<table class="md-props"><thead><tr><th>Property</th><th>Original</th><th>Modified</th></ tr></thead><tbody>${rows}</tbody></table>` : '')
+          + (rows ? `<table class="md-props"><thead><tr><th>Property</th><th>Original</th><th>Modified</th></tr></thead><tbody>${rows}</tbody></table>` : '')
           + '</article>';
       }).join('');
     }
@@ -598,7 +598,7 @@
       handle.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return; event.preventDefault(); handle.setPointerCapture(event.pointerId);
         const collapsed = panel.classList.contains('collapsed');
-        drag = { startx: event.clientX, startWidth: collapsed ? 0 : panel.getBoundingClientRect().width };
+        drag = { startX: event.clientX, startWidth: collapsed ? 0 : panel.getBoundingClientRect().width };
         panel.classList.add('resizing');
       });
       handle.addEventListener('pointermove', (event) => {
