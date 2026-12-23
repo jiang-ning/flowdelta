@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="orange" x2="0.35" y2="1">
+      <stop stop-color="#ffbf70"/>
+      <stop offset="1" stop-color="#dd510c"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#orange)" fill-rule="evenodd" stroke="#803209" stroke-width="12" stroke-linejoin="round" d="M256 52 476 432 36 432Z M256 188 153 366 359 366Z"/>
+  <path fill="none" stroke="#803209" stroke-width="12" stroke-linejoin="round" d="M256 52 296 122 153 366 74 366 74 366 M476 432 396 432 256 188 M36 432 74 366 359 366"/>
+</svg>

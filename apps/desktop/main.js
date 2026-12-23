@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, dialog, shell } = require('electron');
 const path = require('path');
 
 function createWindow() {
@@ -15,20 +15,26 @@ function createWindow() {
     }
   });
 
-  win.loadFile(path.join(__dirname, 'index.html'));
-
   // Never navigate away from the app (e.g. a file dropped outside a drop zone).
   win.webContents.on('will-navigate', (event) => event.preventDefault());
 
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//i.test(url)) {
-      shell.openExternal(url);
+      shell.openExternal(url).catch((error) => console.error('Could not open link:', error));
     }
     return { action: 'deny' };
+  });
+
+  win.loadFile(path.join(__dirname, 'index.html')).catch((error) => {
+    dialog.showErrorBox('FlowDelta could not start', error.message);
+    app.exit(1);
   });
 }
 
 app.whenReady().then(() => {
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('io.github.jiang-ning.flowdelta');
+  }
   createWindow();
 
   app.on('activate', () => {
@@ -37,7 +43,6 @@ app.whenReady().then(() => {
     }
   });
 });
-
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {

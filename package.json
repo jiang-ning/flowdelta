@@ -1,5 +1,6 @@
 {
   "name": "flowdelta",
+  "productName": "FlowDelta",
   "version": "0.1.0",
   "description": "Compare two Camunda BPMN or DMN files and highlight the differences: browser extension (GitHub) and desktop app.",
   "main": "apps/desktop/main.js",
@@ -8,6 +9,7 @@
     "vendor": "node scripts/fetch-vendor.js",
     "icons": "node scripts/generate-icons.js",
     "build:extension": "node scripts/build-extension.js",
+    "build:desktop": "electron-builder --win nsis --x64 --publish never",
     "test": "node --test test/core.test.js",
     "start:desktop": "electron ."
   },
@@ -20,6 +22,23 @@
   ],
   "license": "UNLICENSED",
   "devDependencies": {
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.jiang-ning.flowdelta",
+    "directories": {
+      "output": "dist/desktop"
+    },
+    "files": [
+      "apps/desktop/**/*",
+      "packages/core/**/*"
+    ],
+    "win": {
+      "icon": "apps/desktop/icon.svg"
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}-${version}-${arch}.${ext}"
+    }
   }
 }
