@@ -20,6 +20,6 @@
   ],
   "license": "UNLICENSED",
   "devDependencies": {
-    "electron": "^36.0.0"
+    "electron": "^45.8.2"
   }
 }
