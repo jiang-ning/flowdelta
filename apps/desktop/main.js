@@ -3,6 +3,11 @@
 const { app, BrowserWindow, dialog, shell } = require('electron');
 const path = require('path');
 
+if (require('electron-squirrel-startup')) {
+  app.quit();
+  return;
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1400,

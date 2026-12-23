@@ -3,15 +3,17 @@
   "productName": "FlowDelta",
   "version": "0.1.0",
   "description": "Compare two Camunda BPMN or DMN files and highlight the differences: browser extension (GitHub) and desktop app.",
+  "author": "Jiang Ning",
   "main": "apps/desktop/main.js",
   "private": true,
   "scripts": {
     "vendor": "node scripts/fetch-vendor.js",
-    "icons": "node scripts/generate-icons.js",
     "build:extension": "node scripts/build-extension.js",
-    "build:desktop": "electron-builder --win nsis --x64 --publish never",
     "test": "node --test test/core.test.js",
-    "start:desktop": "electron ."
+    "start:desktop": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish"
   },
   "keywords": [
     "camunda",
@@ -20,25 +22,18 @@
     "diff",
     "electron"
   ],
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1"
+  },
   "devDependencies": {
     "electron": "^45.8.2",
-    "electron-builder": "26.18.0"
-  },
-  "build": {
-    "appId": "io.github.jiang-ning.flowdelta",
-    "directories": {
-      "output": "dist/desktop"
-    },
-    "files": [
-      "apps/desktop/**/*",
-      "packages/core/**/*"
-    ],
-    "win": {
-      "icon": "apps/desktop/icon.svg"
-    },
-    "nsis": {
-      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
-    }
+    "@electron-forge/cli": "^8.1.2",
+    "@electron-forge/maker-deb": "^8.1.2",
+    "@electron-forge/maker-rpm": "^8.1.2",
+    "@electron-forge/maker-squirrel": "^8.1.2",
+    "@electron-forge/maker-zip": "^8.1.2",
+    "@electron-forge/plugin-auto-unpack-natives": "^8.1.2",
+    "@electron-forge/publisher-github": "^8.1.2"
   }
 }
