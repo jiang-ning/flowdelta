@@ -7,13 +7,13 @@
   "main": "apps/desktop/main.js",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/fix-squirrel-7z.js",
     "vendor": "node scripts/fetch-vendor.js",
     "build:extension": "node scripts/build-extension.js",
     "test": "node --test",
     "start:desktop": "electron-forge start",
     "package": "electron-forge package",
-    "make": "electron-forge make",
-    "publish": "electron-forge publish"
+    "make": "electron-forge make"
   },
   "keywords": [
     "camunda",
@@ -29,11 +29,9 @@
   "devDependencies": {
     "electron": "^45.8.2",
     "@electron-forge/cli": "^8.1.2",
-    "@electron-forge/maker-deb": "^8.1.2",
-    "@electron-forge/maker-rpm": "^8.1.2",
-    "@electron-forge/maker-squirrel": "^8.1.2",
-    "@electron-forge/maker-zip": "^8.1.2",
-    "@electron-forge/plugin-auto-unpack-natives": "^8.1.2",
-    "@electron-forge/publisher-github": "^8.1.2"
+    "@electron-forge/maker-squirrel": "^8.1.2"
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true
   }
 }
